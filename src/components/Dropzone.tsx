@@ -1,12 +1,10 @@
+import { fileInputId } from '../focus.ts';
 import { acceptAttribute } from '../processing/formats.ts';
 import '../styles/dropzone.css';
 
 interface Props {
   onFiles: (files: FileList) => void;
 }
-
-/** Champ de choix des fichiers : le focus y revient quand la liste se vide. */
-export const fileInputId = 'file-input';
 
 /** Choix des fichiers au clavier ou à la souris ; le dépôt, lui, est accepté sur toute la page. */
 export function Dropzone({ onFiles }: Props) {

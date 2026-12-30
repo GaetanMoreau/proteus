@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { fileInputId, listTitleId, moveFocus } from '../focus.ts';
 import { describeSettings } from '../format.ts';
 import { isActive, isDone, isOutdated, type Item, type Queue, type Settings } from '../queue/queue.ts';
 import { saveFile, zipFiles } from '../queue/zip.ts';
@@ -25,6 +26,17 @@ export function SettingsPanel({ settings, onChange, items, queue, downloadNames 
   const active = items.some(isActive);
   const failed = items.some((item) => item.state.kind === 'error' || item.state.kind === 'cancelled');
   const outdated = items.filter((item) => isOutdated(item, settings)).length;
+
+  // Les boutons qui retirent des images disparaissent avec elles : le focus passe à ce qui reste.
+  function removeFailed() {
+    moveFocus(ready.length > 0 || active ? listTitleId : fileInputId);
+    queue.removeFailed();
+  }
+
+  function clear() {
+    moveFocus(fileInputId);
+    queue.clear();
+  }
 
   async function downloadAll() {
     setZipping(true);
@@ -59,7 +71,7 @@ export function SettingsPanel({ settings, onChange, items, queue, downloadNames 
         <SettingsFields settings={settings} onChange={onChange} />
 
         {outdated > 0 && (
-          <button type="button" className="button" onClick={() => { queue.relaunchOutdated(settings); }}>
+          <button type="button" className="button" onClick={() => { moveFocus(listTitleId); queue.relaunchOutdated(settings); }}>
             {outdated === 1 ? 'Relancer l’image terminée' : `Relancer les ${String(outdated)} terminées`}
           </button>
         )}
@@ -97,11 +109,11 @@ export function SettingsPanel({ settings, onChange, items, queue, downloadNames 
           </div>
           <div className="panel-secondary" id={`${id}-secondary`}>
             {failed && (
-              <button type="button" className="button" onClick={() => { queue.removeFailed(); }}>
+              <button type="button" className="button" onClick={removeFailed}>
                 Retirer les images en erreur
               </button>
             )}
-            <button type="button" className="button" onClick={() => { queue.clear(); }}>
+            <button type="button" className="button" onClick={clear}>
               Vider la liste
             </button>
           </div>

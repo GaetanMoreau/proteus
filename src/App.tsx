@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Announcer } from './components/Announcer.tsx';
 import { Commitments } from './components/Commitments.tsx';
 import { Comparison } from './components/Comparison.tsx';
 import { ComparisonPanel } from './components/ComparisonPanel.tsx';
@@ -15,6 +16,9 @@ import { useCachedModules, useOnline } from './offline.ts';
 import { comparedId, useHash } from './route.ts';
 import { useFileDrop } from './useFileDrop.ts';
 import './styles/layout.css';
+
+// Titre d'index.html, repris au retour sur la liste.
+const siteTitle = document.title;
 
 const defaultSettings: Settings = {
   format: 'webp',
@@ -57,8 +61,15 @@ export function App() {
     lastCompared.current = undefined;
   }, [comparedKey]);
 
+  // Chaque vue a son titre d'onglet.
+  const comparedName = compared?.file.name;
+  useEffect(() => {
+    document.title = comparedName === undefined ? siteTitle : `${comparedName}, comparaison · Proteus`;
+  }, [comparedName]);
+
   return (
     <>
+      <Announcer queue={queue} />
       <Header current={compared?.file.name} />
       <main className={compared ? 'workspace' : 'workspace workspace--list'}>
         {compared ? (
