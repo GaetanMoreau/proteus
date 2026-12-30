@@ -22,6 +22,7 @@ export default defineConfig({
       // version prend la main quand tous les onglets de Proteus sont fermés.
       registerType: 'prompt',
       manifest: {
+        id: '/',
         name: 'Proteus',
         short_name: 'Proteus',
         description: 'Convertir et compresser des images dans le navigateur, sans les envoyer nulle part.',

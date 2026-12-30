@@ -29,7 +29,7 @@ Ce qui marche aujourd'hui :
 
 Les images sont décodées, redimensionnées et encodées sur votre appareil, dans le navigateur. Le site est statique : aucun serveur ne reçoit de fichier.
 
-La politique de sécurité du contenu (CSP) le garantit aussi côté navigateur : avec `connect-src 'self'`, la page ne peut envoyer de requête qu'à son propre domaine, et `form-action 'none'` interdit tout envoi de formulaire. Une erreur dans le code ne pourrait pas expédier une image vers un autre site.
+La politique de sécurité du contenu (CSP) le garantit aussi côté navigateur : avec `connect-src 'self'`, la page ne peut envoyer de requête qu'à son propre domaine, et `form-action 'none'` interdit tout envoi de formulaire. Une erreur dans le code ne pourrait pas expédier une image vers un autre site. Dans les navigateurs qui le reconnaissent (Chromium récent), l'en-tête `Connection-Allowlist` ferme aussi ce que la CSP ne couvre pas, comme les connexions WebRTC.
 
 Pour le vérifier :
 

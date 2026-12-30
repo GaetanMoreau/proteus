@@ -11,6 +11,8 @@ test('la page est isolée et protégée par les en-têtes de sécurité', async 
   expect(headers['content-security-policy']).toContain("connect-src 'self'");
   expect(headers['cross-origin-opener-policy']).toBe('same-origin');
   expect(headers['cross-origin-embedder-policy']).toBe('require-corp');
+  expect(headers['connection-allowlist']).toBe('(response-origin); redirects=allow');
+  expect(headers['x-frame-options']).toBe('DENY');
   // Deux ans, sous-domaines compris, sans préchargement dans les navigateurs.
   expect(headers['strict-transport-security']).toBe('max-age=63072000; includeSubDomains');
 
@@ -18,6 +20,28 @@ test('la page est isolée et protégée par les en-têtes de sécurité', async 
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
   // Une violation de la CSP apparaît comme une erreur dans la console.
   expect(errors).toEqual([]);
+});
+
+// La CSP ne couvre pas WebRTC : c'est Connection-Allowlist qui ferme cette voie de sortie.
+test('aucune connexion WebRTC n’est possible, et le service worker s’installe quand même', async ({ page }) => {
+  await page.goto('/');
+  const candidates = await page.evaluate(async () => {
+    const connection = new RTCPeerConnection();
+    let count = 0;
+    connection.addEventListener('icecandidate', (event) => { if (event.candidate?.candidate) count += 1; });
+    connection.createDataChannel('essai');
+    try {
+      await connection.setLocalDescription(await connection.createOffer());
+      // Sans l'en-tête, les premiers candidats arrivent en quelques millisecondes.
+      await new Promise((resolve) => { setTimeout(resolve, 1500); });
+    } catch { /* refusée d'emblée : c'est aussi ce qu'on veut */ }
+    connection.close();
+    return count;
+  });
+  expect(candidates).toBe(0);
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).active !== null)).toBe(true);
+  const manifest = await (await page.request.get('/manifest.webmanifest')).json() as Record<string, unknown>;
+  expect(manifest.id).toBe('/');
 });
 
 // Sans 404.html dans dist, Pages traite le site comme une application d'une seule page.
