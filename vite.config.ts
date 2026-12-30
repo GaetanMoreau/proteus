@@ -46,8 +46,9 @@ export default defineConfig({
           '**/*.{js,css,html,svg,png,woff2,webmanifest}',
           'assets/{squoosh_resize,squooshhqx,jsquash_magic_kernel}_bg-*.wasm',
         ],
-        // L'image de partage ne sert qu'aux réseaux sociaux, jamais à l'application.
-        globIgnores: ['og.png'],
+        // L'image de partage ne sert qu'aux réseaux sociaux, jamais à l'application. Les alphabets
+        // que l'interface n'utilise pas ne servent qu'à un nom de fichier : chargés alors, en ligne.
+        globIgnores: ['og.png', 'assets/*-{cyrillic,cyrillic-ext,vietnamese,symbols2}-*.woff2'],
         navigateFallback: 'index.html',
         clientsClaim: true,
         runtimeCaching: [

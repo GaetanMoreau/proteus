@@ -116,4 +116,4 @@ Un commit par lot. À chaque lot : types, lint, tests, build et e2e. Les lots so
 | 9 | Vignettes légères (à décider après mesure) | 13 | Test navigateur : dimensions de la vignette | M |
 | 10 | Trusted Types (facultatif, après le lot 6, qui ajoute un worker) | 19 | e2e : tous les formats sans erreur de console | M |
 
-Ordre conseillé : 1, 2, 3, 4, 7, 6, 5, 8. Les lots 9 et 10 peuvent attendre.
+Ordre suivi : 1, 2, 3, 4, 7, 6, 5, 8. **Lots 1 à 8 corrigés le 30 décembre 2026**, un commit chacun ; le tableau des écarts décrit l’état d’avant. Les lots 9 et 10 restent à décider.

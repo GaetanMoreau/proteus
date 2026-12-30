@@ -81,3 +81,10 @@ test('référencement : balises de partage, données structurées, sitemap', asy
   // L'image de partage ne sert qu'aux réseaux sociaux : le service worker ne la garde pas.
   expect(await (await request.get('/sw.js')).text()).not.toContain('og.png');
 });
+
+test('hors ligne, seules les polices de l’interface sont gardées', async ({ request }) => {
+  const worker = await (await request.get('/sw.js')).text();
+  const fonts = [...worker.matchAll(/assets\/([\w-]+?)-(?:wdth|400)-normal-[\w-]+\.woff2/g)].map(([, name]) => name).sort();
+  expect(fonts).toEqual(['archivo-latin', 'archivo-latin-ext', 'geist-mono-latin', 'geist-mono-latin-ext']);
+  expect(worker.match(/\.woff2/g)).toHaveLength(4);
+});
