@@ -1,7 +1,7 @@
 /** Premier lancement : ce que Proteus promet, avant même la première image. */
 export function Commitments() {
   return (
-    <ul className="commitments" aria-label="Engagements">
+    <ul className="commitments" role="list" aria-label="Engagements">
       <li>
         <strong>Rien n’est envoyé.</strong> Le traitement se fait sur cet appareil.
       </li>

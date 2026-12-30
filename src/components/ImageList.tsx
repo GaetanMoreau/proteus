@@ -93,7 +93,8 @@ export function ImageList({ items, queue, settings, downloadNames, onKeepGps }: 
         </div>
       )}
 
-      <ul className="image-list">
+      {/* Rôle explicite : sans puces, Safari n’annonce plus une liste. */}
+      <ul className="image-list" role="list">
         {items.map((item) => (
           <ImageRow
             key={item.id}

@@ -17,6 +17,8 @@ export default tseslint.config(
     files: ['src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite, jsxA11y.flatConfigs.strict],
     languageOptions: { globals: globals.browser },
+    // Sans puces (list-style: none), Safari n'annonce plus une liste : le rôle le rétablit.
+    rules: { 'jsx-a11y/no-redundant-roles': ['error', { ul: ['list'], nav: ['navigation'] }] },
   },
   {
     files: ['*.{js,ts}', 'e2e/**/*.ts'],

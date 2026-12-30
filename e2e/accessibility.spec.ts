@@ -85,3 +85,25 @@ test('en couleurs forcées, le format choisi et l’avancement restent visibles'
   }
   release();
 });
+
+test('l’image agrandie se parcourt au clavier, dans les deux affichages', async ({ page }) => {
+  await page.goto('/');
+  await fileInput(page).setInputFiles(png('photo.png'));
+  await page.getByRole('link', { name: 'Comparer photo.png' }).click();
+  await expect(page.getByRole('slider', { name: /Séparation/ })).toBeVisible();
+  // Ajustée, l'image ne défile pas : pas d'arrêt inutile au clavier.
+  await expect(page.getByRole('region', { name: /Image agrandie/ })).toHaveCount(0);
+
+  await page.getByRole('radio', { name: 'Côte à côte' }).check();
+  // L'image de 32 × 16 px remplit la zone bien au-delà de 800 % : un écran étroit la fait déborder.
+  await page.setViewportSize({ width: 400, height: 700 });
+  await page.getByRole('button', { name: 'Ajuster' }).click();
+  for (let step = 0; step < 6; step += 1) await page.getByRole('button', { name: 'Zoomer', exact: true }).click();
+  const before = page.getByRole('region', { name: 'Image agrandie, avant' });
+  await before.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => before.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+
+  await page.getByRole('radio', { name: 'Curseur' }).check();
+  await expect(page.getByRole('region', { name: 'Image agrandie, avant et après' })).toHaveAttribute('tabindex', '0');
+});
