@@ -6,7 +6,7 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-body);
@@ -14,11 +14,11 @@ body {
   line-height: 1.45;
 }
 
-/* La page occupe au moins l'écran : la zone de travail prend la hauteur sous l'en-tête. */
+/* La page occupe au moins l'écran visible, barre d'adresse du téléphone déduite : la zone de travail prend la hauteur sous l'en-tête. */
 #root {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 a {
