@@ -62,7 +62,7 @@ test('aucune requête ne quitte le site pendant un traitement complet', async ({
   await expect(page.getByText('5 photos contiennent une position GPS.')).toBeVisible();
   // Vignette tirée de l'aperçu, créé une seule fois : une relance dans un autre format la garde.
   const thumbnail = page.locator('.image-row', { hasText: 'iphone.heic' }).locator('img.thumbnail');
-  expect(await thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(16);
+  await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(16);
   const thumbnailUrl = await thumbnail.getAttribute('src');
   await page.getByRole('radio', { name: 'JPEG' }).check();
   await page.getByRole('button', { name: /^Relancer les \d+ terminées$/ }).click();
