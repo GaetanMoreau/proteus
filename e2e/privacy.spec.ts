@@ -122,3 +122,23 @@ test('fonctionne hors ligne une fois chargée, avec les encodeurs déjà utilis�
   await page.getByRole('button', { name: 'Réessayer', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Télécharger gps.jpg' })).toBeVisible();
 });
+
+test('une page HTML reçue à la place d’un encodeur n’est pas gardée : le format remarche ensuite', async ({ page, context }) => {
+  await page.goto('/');
+  await waitForServiceWorker(page);
+  // Le cache d'une version précédente, qui a pu garder une telle page, est supprimé au lancement.
+  await page.evaluate(() => caches.open('proteus-encodeurs'));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => caches.has('proteus-encodeurs'))).toBe(false);
+
+  // Fichier disparu après un déploiement : Pages répond par index.html, avec un statut 200.
+  const encoder = /\/webp_enc.*\.wasm$/;
+  await context.route(encoder, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
+  await fileInput(page).setInputFiles(source);
+  await expect(page.getByText('La conversion a échoué', { exact: false })).toBeVisible();
+
+  await context.unroute(encoder);
+  await page.getByRole('button', { name: 'Retirer les images en erreur' }).click();
+  await fileInput(page).setInputFiles(source);
+  await expect(page.getByRole('link', { name: 'Télécharger source.webp' })).toBeVisible();
+});

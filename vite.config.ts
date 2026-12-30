@@ -54,7 +54,13 @@ export default defineConfig({
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith('.wasm'),
             handler: 'CacheFirst',
             // Une version par module suffit ; les anciennes, d'un déploiement précédent, s'en vont.
-            options: { cacheName: encoderCache, expiration: { maxEntries: 8 } },
+            // Un fichier disparu du serveur (ancien déploiement) reçoit index.html, avec un statut 200 :
+            // gardée, cette page casserait l'encodeur pour de bon.
+            options: {
+              cacheName: encoderCache,
+              expiration: { maxEntries: 8 },
+              cacheableResponse: { statuses: [200], headers: { 'Content-Type': 'application/wasm' } },
+            },
           },
         ],
       },
