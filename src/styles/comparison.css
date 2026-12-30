@@ -61,6 +61,11 @@
   min-height: 0;
   padding: var(--space-5);
   overflow: auto;
+
+  /* À l'intérieur : autour, le contour passerait sous les zones voisines. */
+  &:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 /* Marges automatiques plutôt que centrage en grille : une image plus grande que la zone reste entièrement accessible au défilement. */
@@ -181,4 +186,10 @@
   margin: 0;
   translate: -50% 0;
   white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .compare-divider {
+    background: CanvasText;
+  }
 }

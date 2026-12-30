@@ -42,6 +42,13 @@
   }
 }
 
+/* Au clavier, l'élément qui prend le focus s'arrête au-dessus de ce même bouton, pas derrière. */
+@media (width < 45rem) {
+  html:has(.panel-download) {
+    scroll-padding-bottom: calc(52px + var(--space-3) + var(--space-5) + var(--space-2) + env(safe-area-inset-bottom));
+  }
+}
+
 .images {
   display: flex;
   flex: 999 1 560px;

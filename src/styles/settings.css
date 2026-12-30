@@ -106,7 +106,7 @@ legend.field-label {
   position: relative;
   display: grid;
   place-items: center;
-  height: 44px;
+  min-height: 44px;
   font-size: var(--text-label);
   font-weight: 500;
   cursor: pointer;
@@ -145,11 +145,11 @@ legend.field-label {
   padding: 0;
 
   & .segmented-option {
-    height: 36px;
+    min-height: 36px;
     padding: 0 14px;
 
-    @media (width < 45rem) {
-      height: 44px;
+    @media (width < 45rem), (pointer: coarse) {
+      min-height: 44px;
     }
   }
 }
@@ -164,7 +164,7 @@ legend.field-label {
   display: flex;
   gap: var(--space-2);
   align-items: center;
-  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-3);
   border: var(--border);
 
@@ -181,6 +181,11 @@ legend.field-label {
     background: transparent;
     font-family: var(--font-mono);
     appearance: textfield;
+
+    /* Sous 16 px, Safari zoome sur la page dès qu'on touche le champ. */
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
 
     &::-webkit-inner-spin-button,
     &::-webkit-outer-spin-button {
@@ -221,6 +226,10 @@ legend.field-label {
     width: 18px;
     height: 18px;
     margin: 1px 0 0;
+  }
+
+  @media (width < 45rem), (pointer: coarse) {
+    min-height: 44px;
   }
 }
 
@@ -353,5 +362,20 @@ legend.field-label {
       width: 100%;
       min-height: 52px;
     }
+  }
+}
+
+/* Couleurs forcées : sans elles, la case choisie ne se distinguerait que par la graisse. Pas d'ajustement
+   automatique ici : le navigateur poserait derrière le texte un fond qui le rendrait illisible. */
+@media (forced-colors: active) {
+  .segmented-option:has(:checked) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .settings-fields:disabled .segmented-option:has(:checked) {
+    background: GrayText;
+    color: Canvas;
   }
 }

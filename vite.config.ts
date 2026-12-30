@@ -22,6 +22,7 @@ export default defineConfig({
       // version prend la main quand tous les onglets de Proteus sont fermés.
       registerType: 'prompt',
       manifest: {
+        id: '/',
         name: 'Proteus',
         short_name: 'Proteus',
         description: 'Convertir et compresser des images dans le navigateur, sans les envoyer nulle part.',
@@ -45,8 +46,9 @@ export default defineConfig({
           '**/*.{js,css,html,svg,png,woff2,webmanifest}',
           'assets/{squoosh_resize,squooshhqx,jsquash_magic_kernel}_bg-*.wasm',
         ],
-        // L'image de partage ne sert qu'aux réseaux sociaux, jamais à l'application.
-        globIgnores: ['og.png'],
+        // L'image de partage ne sert qu'aux réseaux sociaux, jamais à l'application. Les alphabets
+        // que l'interface n'utilise pas ne servent qu'à un nom de fichier : chargés alors, en ligne.
+        globIgnores: ['og.png', 'assets/*-{cyrillic,cyrillic-ext,vietnamese,symbols2}-*.woff2'],
         navigateFallback: 'index.html',
         clientsClaim: true,
         runtimeCaching: [
@@ -54,7 +56,13 @@ export default defineConfig({
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith('.wasm'),
             handler: 'CacheFirst',
             // Une version par module suffit ; les anciennes, d'un déploiement précédent, s'en vont.
-            options: { cacheName: encoderCache, expiration: { maxEntries: 8 } },
+            // Un fichier disparu du serveur (ancien déploiement) reçoit index.html, avec un statut 200 :
+            // gardée, cette page casserait l'encodeur pour de bon.
+            options: {
+              cacheName: encoderCache,
+              expiration: { maxEntries: 8 },
+              cacheableResponse: { statuses: [200], headers: { 'Content-Type': 'application/wasm' } },
+            },
           },
         ],
       },

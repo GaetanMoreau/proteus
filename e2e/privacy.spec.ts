@@ -62,7 +62,7 @@ test('aucune requête ne quitte le site pendant un traitement complet', async ({
   await expect(page.getByText('5 photos contiennent une position GPS.')).toBeVisible();
   // Vignette tirée de l'aperçu, créé une seule fois : une relance dans un autre format la garde.
   const thumbnail = page.locator('.image-row', { hasText: 'iphone.heic' }).locator('img.thumbnail');
-  expect(await thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(16);
+  await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(16);
   const thumbnailUrl = await thumbnail.getAttribute('src');
   await page.getByRole('radio', { name: 'JPEG' }).check();
   await page.getByRole('button', { name: /^Relancer les \d+ terminées$/ }).click();
@@ -121,4 +121,24 @@ test('fonctionne hors ligne une fois chargée, avec les encodeurs déjà utilis�
   await expect(page.getByRole('status').filter({ hasText: 'Aucune image envoyée' })).toBeVisible();
   await page.getByRole('button', { name: 'Réessayer', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Télécharger gps.jpg' })).toBeVisible();
+});
+
+test('une page HTML reçue à la place d’un encodeur n’est pas gardée : le format remarche ensuite', async ({ page, context }) => {
+  await page.goto('/');
+  await waitForServiceWorker(page);
+  // Le cache d'une version précédente, qui a pu garder une telle page, est supprimé au lancement.
+  await page.evaluate(() => caches.open('proteus-encodeurs'));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => caches.has('proteus-encodeurs'))).toBe(false);
+
+  // Fichier disparu après un déploiement : Pages répond par index.html, avec un statut 200.
+  const encoder = /\/webp_enc.*\.wasm$/;
+  await context.route(encoder, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
+  await fileInput(page).setInputFiles(source);
+  await expect(page.getByText('La conversion a échoué', { exact: false })).toBeVisible();
+
+  await context.unroute(encoder);
+  await page.getByRole('button', { name: 'Retirer les images en erreur' }).click();
+  await fileInput(page).setInputFiles(source);
+  await expect(page.getByRole('link', { name: 'Télécharger source.webp' })).toBeVisible();
 });

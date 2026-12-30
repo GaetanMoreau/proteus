@@ -1,13 +1,26 @@
-import { zipSync, type Zippable } from 'fflate';
+import { buildZip, type ZipEntry } from './zipArchive.ts';
 
 /**
- * Archive sans compression : les images le sont déjà. La version synchrone de fflate, parce que
- * l'asynchrone crée ses workers depuis des adresses blob:, que la CSP refuse.
+ * Zip des images prêtes, préparé dans un worker : une centaine de photos figerait la page. Un worker
+ * du site, parce que ceux de la version asynchrone de fflate viennent d'adresses blob:, que la CSP
+ * refuse. S'il échoue ou ne se charge pas, la page prépare le zip elle-même.
  */
-export async function zipFiles(files: readonly { name: string; blob: Blob }[]): Promise<Blob> {
-  const entries: Zippable = {};
-  for (const { name, blob } of files) entries[name] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
-  return new Blob([zipSync(entries)], { type: 'application/zip' });
+export async function zipFiles(files: readonly ZipEntry[]): Promise<Blob> {
+  const archive = (await zipInWorker(files)) ?? (await buildZip(files));
+  return new Blob([archive], { type: 'application/zip' });
+}
+
+async function zipInWorker(files: readonly ZipEntry[]): Promise<Uint8Array<ArrayBuffer> | undefined> {
+  const worker = new Worker(new URL('./zipWorker.ts', import.meta.url), { type: 'module' });
+  try {
+    return await new Promise((resolve) => {
+      worker.onmessage = (event: MessageEvent<Uint8Array<ArrayBuffer> | undefined>) => { resolve(event.data); };
+      worker.onerror = () => { resolve(undefined); };
+      worker.postMessage(files);
+    });
+  } finally {
+    worker.terminate();
+  }
 }
 
 export function saveFile(blob: Blob, name: string) {

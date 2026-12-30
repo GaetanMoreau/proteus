@@ -38,6 +38,8 @@ export function Comparison({ item, settings }: Props) {
   const frame: CSSProperties = output
     ? { width: Math.round(output.size.width * scale), height: Math.round(output.size.height * scale) }
     : {};
+  // Agrandie, l'image défile dans sa zone : au clavier, il faut pouvoir y entrer pour la parcourir.
+  const scrollable = (label: string) => (scale > fit ? { tabIndex: 0, role: 'region', 'aria-label': label } : {});
   const frameClass = scale > 1 ? 'compare-frame compare-frame--pixelated' : 'compare-frame';
   // Pendant une relance, l'image précédente reste affichée sous l'étape en cours.
   const relaunching = output && status && (
@@ -127,7 +129,7 @@ export function Comparison({ item, settings }: Props) {
       ) : mode === 'slider' ? (
         <div className="compare-view">
           {relaunching}
-          <div className="compare-stage" ref={measure}>
+          <div className="compare-stage" ref={measure} {...scrollable('Image agrandie, avant et après')}>
             <div className={frameClass} style={{ ...frame, '--split': `${String(split)}%` } as CSSProperties}>
               {before}
               {after}
@@ -164,6 +166,7 @@ export function Comparison({ item, settings }: Props) {
                 if (index === 0) measure(element);
               }}
               onScroll={() => { syncScroll(index); }}
+              {...scrollable(index === 0 ? 'Image agrandie, avant' : 'Image agrandie, après')}
             >
               <div className={frameClass} style={frame}>
                 {image}

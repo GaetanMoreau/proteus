@@ -252,3 +252,13 @@
     align-self: center;
   }
 }
+
+@media (forced-colors: active) {
+  .batch-meter-done {
+    background: CanvasText;
+  }
+
+  .batch-meter-working {
+    background: Highlight;
+  }
+}

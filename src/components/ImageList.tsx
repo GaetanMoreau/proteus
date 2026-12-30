@@ -1,7 +1,7 @@
+import { fileInputId, listTitleId, moveFocus } from '../focus.ts';
 import { formatSize, plural } from '../format.ts';
 import { outputFormats } from '../processing/formats.ts';
 import type { Item, Queue, Settings } from '../queue/queue.ts';
-import { fileInputId } from './Dropzone.tsx';
 import { PinIcon } from './icons.tsx';
 import { Change, ImageRow } from './ImageRow.tsx';
 import '../styles/image-list.css';
@@ -28,7 +28,7 @@ export function ImageList({ items, queue, settings, downloadNames, onKeepGps }: 
   function remove(item: Item) {
     const index = items.indexOf(item);
     const neighbour = items[index + 1] ?? items[index - 1];
-    document.getElementById(neighbour ? `remove-${String(neighbour.id)}` : fileInputId)?.focus();
+    moveFocus(neighbour ? `remove-${String(neighbour.id)}` : fileInputId);
     queue.remove(item.id);
   }
   const active = working + waiting > 0;
@@ -49,9 +49,9 @@ export function ImageList({ items, queue, settings, downloadNames, onKeepGps }: 
     <>
       <div className="list-header">
         <div className="list-header-line">
-          <h2 className="section-title">{title.join(' · ')}</h2>
+          <h2 className="section-title" id={listTitleId} tabIndex={-1}>{title.join(' · ')}</h2>
           {active ? (
-            <button type="button" className="button button--small" onClick={() => { queue.cancelRemaining(); }}>
+            <button type="button" className="button button--small" onClick={() => { moveFocus(listTitleId); queue.cancelRemaining(); }}>
               Annuler le reste
             </button>
           ) : (
@@ -86,21 +86,22 @@ export function ImageList({ items, queue, settings, downloadNames, onKeepGps }: 
               : 'Elle sera retirée : l’AVIF ne garde pas les métadonnées.'}
           </p>
           {canKeep && (
-            <button type="button" className="button button--small" onClick={onKeepGps}>
+            <button type="button" className="button button--small" onClick={() => { moveFocus(listTitleId); onKeepGps(); }}>
               Garder la position
             </button>
           )}
         </div>
       )}
 
-      <ul className="image-list">
+      {/* Rôle explicite : sans puces, Safari n’annonce plus une liste. */}
+      <ul className="image-list" role="list">
         {items.map((item) => (
           <ImageRow
             key={item.id}
             item={item}
             downloadName={downloadNames.get(item.id)}
             settings={settings}
-            onRelaunch={(reduce) => { queue.relaunch(item.id, settings, reduce); }}
+            onRelaunch={(reduce) => { moveFocus(`image-${String(item.id)}`); queue.relaunch(item.id, settings, reduce); }}
             onRemove={() => { remove(item); }}
           />
         ))}

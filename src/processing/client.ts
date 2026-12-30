@@ -69,7 +69,7 @@ function run(worker: Worker, task: Task) {
         return;
       case 'error':
         // Un encodeur qui n'a pas pu se charger reste en échec dans ce worker : on repartira d'un neuf.
-        finish(response.kind !== 'offline');
+        finish(response.kind !== 'offline' && response.kind !== 'other');
         task.reject(new ProcessingError(response.message, response.kind));
     }
   }

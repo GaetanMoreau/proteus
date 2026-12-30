@@ -24,7 +24,7 @@ export function OfflineNotice({ cached }: Props) {
         HEIC. Un format jamais choisi doit être téléchargé une fois, en ligne, avant de servir hors ligne.
       </p>
       {cached && (
-        <ul className="offline-formats" aria-label="Formats hors ligne">
+        <ul className="offline-formats" role="list" aria-label="Formats hors ligne">
           {(Object.entries(labels) as [OfflineModule, string][]).map(([module, label]) =>
             cached.has(module) ? (
               <li key={module} className="tag">

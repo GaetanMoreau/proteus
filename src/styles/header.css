@@ -49,6 +49,14 @@
 
   & a {
     font-weight: 600;
+
+    /* 44 px à toucher, sans agrandir l'en-tête. */
+    @media (width < 45rem), (pointer: coarse) {
+      display: grid;
+      align-items: center;
+      min-height: 44px;
+      margin-block: -12px;
+    }
   }
 }
 
@@ -115,5 +123,11 @@
     flex-basis: 100%;
     order: 1;
     border-top: var(--border);
+  }
+}
+
+@media (forced-colors: active) {
+  .badge::before {
+    background: CanvasText;
   }
 }

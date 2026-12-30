@@ -144,8 +144,8 @@
   background: var(--color-text);
 }
 
-/* Cibles d'au moins 44 px au doigt. */
-@media (width < 45rem) {
+/* Cibles d'au moins 44 px au doigt, tablettes comprises. */
+@media (width < 45rem), (pointer: coarse) {
   .button--small {
     min-height: 44px;
   }
@@ -153,5 +153,18 @@
   .icon-button {
     width: 44px;
     height: 44px;
+  }
+
+  .link {
+    display: inline-grid;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Couleurs forcées (contraste élevé de Windows) : les fonds disparaissent, or la jauge n'est qu'un fond. */
+@media (forced-colors: active) {
+  .meter-fill {
+    background: CanvasText;
   }
 }
