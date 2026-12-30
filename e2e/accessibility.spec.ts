@@ -57,3 +57,31 @@ test('le titre de l’onglet suit la vue', async ({ page }) => {
   await page.getByRole('link', { name: 'Retour à la liste' }).click();
   await expect(page).toHaveTitle(siteTitle);
 });
+
+test('en couleurs forcées, le format choisi et l’avancement restent visibles', async ({ page, context }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  // L'encodeur AVIF retenu, la deuxième image reste en cours le temps du contrôle.
+  let release = () => { /* remplacée ci-dessous */ };
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await context.route(/\/avif_enc.*\.wasm$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/');
+  const background = async (selector: string) => {
+    const element = page.locator(selector).first();
+    await expect(element).toBeAttached();
+    return element.evaluate((node) => getComputedStyle(node).backgroundColor);
+  };
+  const canvas = await background('body');
+  expect(await background('.segmented-option:has(:checked)')).not.toBe(await background('.segmented-option:not(:has(:checked))'));
+
+  await fileInput(page).setInputFiles(png('un.png'));
+  await expect(page.getByRole('link', { name: 'Télécharger un.webp' })).toBeVisible();
+  await page.getByRole('radio', { name: 'AVIF' }).check();
+  await fileInput(page).setInputFiles(png('deux.png'));
+  for (const part of ['.batch-meter-done', '.batch-meter-working', '.meter-fill']) {
+    expect(await background(part), part).not.toBe(canvas);
+  }
+  release();
+});

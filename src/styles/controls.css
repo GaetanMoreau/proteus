@@ -155,3 +155,10 @@
     height: 44px;
   }
 }
+
+/* Couleurs forcées (contraste élevé de Windows) : les fonds disparaissent, or la jauge n'est qu'un fond. */
+@media (forced-colors: active) {
+  .meter-fill {
+    background: CanvasText;
+  }
+}

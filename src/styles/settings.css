@@ -355,3 +355,18 @@ legend.field-label {
     }
   }
 }
+
+/* Couleurs forcées : sans elles, la case choisie ne se distinguerait que par la graisse. Pas d'ajustement
+   automatique ici : le navigateur poserait derrière le texte un fond qui le rendrait illisible. */
+@media (forced-colors: active) {
+  .segmented-option:has(:checked) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .settings-fields:disabled .segmented-option:has(:checked) {
+    background: GrayText;
+    color: Canvas;
+  }
+}
